@@ -1,5 +1,7 @@
 {
     "files.associations": {
-        "math.h": "c"
+        "math.h": "c",
+        "assert.h": "c",
+        "stdio.h": "c"
     }
 }
