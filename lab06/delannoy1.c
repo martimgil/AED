@@ -2,7 +2,7 @@
 #include <stdlib.h>  
 unsigned long ADDS; 
 
-unsigned int delannoy(int m, int n) {
+unsigned int delannoy(unsigned int m, unsigned int n) {
     unsigned int A[m+1][n+1];
 
     for(unsigned int i = 0; i <= m; i++) {
