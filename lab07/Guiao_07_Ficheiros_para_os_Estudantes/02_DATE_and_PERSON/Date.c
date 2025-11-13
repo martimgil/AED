@@ -144,17 +144,23 @@ int DateCompare(const Date* a, const Date* b) {
 void DateIncr(Date* d) {
   assert(DateCompare(d, &DateMAX) < 0);
 
-  if (d -> day < DateDaysInMonth(d -> year, d -> month)){
-    d -> day +=1;
-  } else {
+  d ->day++;
+  int dmax;
+  if(DateIsLeapYear(d -> year)){
+    dmax = monthLength[1][d -> month -1];
+  }
+  else {
+    dmax = monthLength[0][d -> month -1];
+  }
+  if(d -> day > dmax){
     d -> day = 1;
-    if(d -> month < 12){
-      d -> month +=1;
-    } else {
+    d -> month++;
+    if(d-> month > 12){
       d -> month = 1;
-      d -> year +=1;
+      d -> year++;
     }
   }
+
   assert(invariant(d));  // check invariant
 }
 
@@ -163,17 +169,15 @@ void DateIncr(Date* d) {
 void DateDecr(Date* d) {
   assert(DateCompare(d, &DateMIN) > 0);
 
-  if (d -> day > 1){
-    d -> day -=1;
-  } else {
-    d -> day = DateDaysInMonth(d -> year, d -> month);
-    if(d -> month > 1){
-      d -> month -=1;
-    }
-    else {
+  if(--d -> day == 0){
+    if(d -> month == 1){
+      d -> day = 31;
       d -> month = 12;
-      d -> year -=1;
-  }
+      d -> year--;
+    } else {
+      d->month--;
+      d->day = DateDaysInMonth(d->year, d->month);
+    }
   }
   assert(invariant(d));  // check invariant
 }
