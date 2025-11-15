@@ -37,9 +37,21 @@ static int cmpP(const void *a, const void *b) {
 // Create a PersonSet.
 PersonSet *PersonSetCreate() {
   // You must allocate space for the struct and create an empty persons list!
-  // COMPLETE ...
 
-  return NULL;
+  PersonSet *p = (PersonSet *)malloc(sizeof(PersonSet));
+  if (p==NULL) {
+    perror("Error allocating memory for PersonSet!");
+    return NULL;
+  }
+  p->persons = ListCreate(cmpP);
+
+  if (p->persons == NULL) {
+    free(p);
+    perror("Error creating List for PersonSet!");
+    return NULL;
+  }
+
+  return p;
 }
 
 // Destroy PersonSet *pps
@@ -74,24 +86,27 @@ static int search(const PersonSet *ps, int id) {
 // Add person *p to *ps.
 // Do nothing if *ps already contains a person with the same id.
 void PersonSetAdd(PersonSet *ps, Person *p) {
-  // COMPLETE ...
+  ListInsert(ps->persons, p);
+
+  ListTestInvariants(ps->persons); //tests to see if all is ok
 }
 
 // Pop one person out of *ps.
 Person *PersonSetPop(PersonSet *ps) {
   assert(!PersonSetIsEmpty(ps));
   // It is easiest to pop and return the person in the first position!
-  // COMPLETE ...
 
-  return NULL;
+  return (Person*)ListRemoveHead(ps->persons);
 }
 
 // Remove the person with given id from *ps, and return it.
 // If no such person is found, return NULL and leave set untouched.
 Person *PersonSetRemove(PersonSet *ps, int id) {
   // You may call search here!
-  // COMPLETE ...
 
+  if (search(ps,id) == 0) {
+    return ListRemoveCurrent(ps->persons);
+  }
   return NULL;
 }
 
@@ -99,7 +114,10 @@ Person *PersonSetRemove(PersonSet *ps, int id) {
 // return NULL if it is not in the set.
 Person *PersonSetGet(const PersonSet *ps, int id) {
   // You may call search here!
-  // COMPLETE ...
+
+  if (search(ps,id) >= 0) {
+    return (Person*)ListGetCurrentItem(ps->persons);
+  }
 
   return NULL;
 }
@@ -115,25 +133,41 @@ PersonSet *PersonSetUnion(const PersonSet *ps1, const PersonSet *ps2) {
   PersonSet *ps = PersonSetCreate();
 
   // Merge the two sorted lists (similar to mergesort).
-  // COMPLETE ...
+  ListMoveToHead(ps1->persons);
+  while (ListCurrentIsInside(ps1->persons)) {
+    ListInsert(ps->persons, ListGetCurrentItem(ps1->persons));
+    ListMoveToNext(ps1->persons);
+  }
+  ListMoveToHead(ps2->persons);
 
+  while (ListCurrentIsInside(ps2->persons)) {
+    ListInsert(ps->persons, ListGetCurrentItem(ps2->persons));
+    ListMoveToNext(ps2->persons);
+  }
   return ps;
 }
 
 // Return a NEW PersonSet with the intersection of *ps1 and *ps2.
 // NOTE: memory is allocated.  Client must call PersonSetDestroy!
 PersonSet *PersonSetIntersection(const PersonSet *ps1, const PersonSet *ps2) {
-  PersonSet *ps = PersonSetCreate();
-  // COMPLETE ...
+    PersonSet *ps = PersonSetCreate();
 
-  return ps;
-}
+    ListMoveToHead(ps1->persons);
+    while (ListCurrentIsInside(ps1->persons)) {
+      Person *p = (Person *)ListGetCurrentItem(ps1->persons);
+      if (PersonSetContains(ps2, p->id)) {
+        PersonSetAdd(ps, p);
+      }
+      ListMoveToNext(ps1->persons);
+    }
+
+    return ps;
+  }
 
 // Return a NEW PersonSet with the set difference of *ps1 and *ps2.
 // NOTE: memory is allocated.  Client must call PersonSetDestroy!
 PersonSet *PersonSetDifference(const PersonSet *ps1, const PersonSet *ps2) {
   PersonSet *ps = PersonSetCreate();
-  // COMPLETE ...
 
   return ps;
 }

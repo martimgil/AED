@@ -301,7 +301,6 @@ void* ListRemoveCurrent(List* l) {
     // find node before current, change its next field,
     // free current, change current, change size
 
-
     struct _ListNode *cur = l->current;
     struct _ListNode *n = l->head;
 
