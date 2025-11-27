@@ -85,9 +85,18 @@ unsigned int BSTreeGetNumberOfNodes(const BSTree* header) {
 // Compute the height of the (sub-)tree whose root node is root.
 // (Internal RECURSIVE function, that can be used for checking.)
 static int _treeGetHeightREC(const struct _BSTreeNode* root) {
-  // COMPLETE
-  // ...
-  return -1;
+  
+  //COMPLETE
+  //... Altura = numero de arcos desde a raiz até a folha de maior índice
+  if (root == NULL) { // Se a raiz não existe, a altura não existe (não é zero)
+    return -1; // é zero, se raiz existe, mas não possui filhos
+  }
+
+  int left = _treeGetHeightREC(root->left); // calcula a altura do ramo esquerdo
+
+  int right = _treeGetHeightREC(root->right); //calcula a altura do ramo direito
+
+  return 1 + (left >= right ? left : right); //devolve a maior altura calculada mais 1 (arco até ao filho)
 }
 
 // Internal function that acccesses the height field, if the node exists
@@ -108,13 +117,17 @@ int BSTreeGetHeight(const BSTree* header) {
 
 // Finds and returns the smallest item stored in the tree.
 // Requires that the tree is not empty.
+// Finds and returns the smallest item stored in the tree.
+// Requires that the tree is not empty.
 void* BSTreeGetMin(const BSTree* header) {
   assert(header != NULL);
   assert(!BSTreeIsEmpty(header));
 
-  // COMPLETE the function with an ITERATIVE solution.
-  // ...
-  return NULL;
+  struct _BSTreeNode* n = header->root;
+  while (n->left != NULL) {
+    n = n->left;
+  }
+  return n->item;
 }
 
 // Finds and returns the largest item stored in the (sub-)tree rooted in the
@@ -124,9 +137,12 @@ static void* _treeGetMax(const struct _BSTreeNode* root) {
   assert(root != NULL);
 
   // COMPLETE the function with a RECURSIVE solution.
-  // ...
 
-  return NULL;
+  if (root->right != NULL) {
+    return _treeGetMax(root->right);
+  }
+
+  return root->item;
 }
 
 // Finds and returns the largest item stored in the tree.
@@ -148,7 +164,16 @@ void* BSTreeSearch(const BSTree* header, const void* item) {
   struct _BSTreeNode* current = header->root;
   while (current != NULL) {
     // COMPLETE THE LOOP.
-    // ...
+  
+    int cmp = header->compare(item, current->item); // compara o item dado com o do nó atual
+
+    if(cmp==0)
+      return current-> item; // devolve item se são iguais
+
+    else if (cmp > 0 )
+      return current = current->right; // atualiza o nó atual para o filho direito se o item for maior
+    else
+      current = current->left; // atualiza o nó atual para o filho esquerdo se o item for menor
   }
   return NULL;
 }
@@ -408,7 +433,9 @@ static void _BSTreeAddItems(const struct _BSTreeNode* p, Queue* q) {
     return;
   }
   // COMPLETE
-  // ...
+  BSTreeAddItems(p->left, q); // percorre a sub-árvore esquerda
+  QueueEnqueue(q, p->item);   // adiciona o item do nó atual
+  BSTreeAddItems(p->right, q); // percorre a sub-árvore direita
 }
 // Q: What kind of tree traversal is this function doing?
 // 1) Breadth-first,
