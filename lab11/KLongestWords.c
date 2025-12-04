@@ -118,7 +118,7 @@ int main(int argc, char** argv) {
         word[(j < 63) ? j : 63] = '\0';
 
         // Update the HASH TABLE with the occurrence of the current word
-        // ...
+        HashTableIncrement(hashT, word);
 
         // Update the MIN-HEAP, if needed
         heapElemPtr p;
@@ -126,10 +126,12 @@ int main(int argc, char** argv) {
           // Add to the MIN-HEAP until it has k elements
 
           // Allocate the new heap element and set its attributes
-          // ...
+          p = (heapElemPtr)malloc(sizeof(struct heapElem));
+          strcpy(p->word, word);
+          p->length = strlen(word);
 
           // Add it to the MIN-HEAP
-          // ...
+          MinHeapInsert(topKByLength, p);
 
         } else if (HashTableGet(hashT, word) == 1) {
           // The MIN-HEAP has K elements
@@ -146,6 +148,25 @@ int main(int argc, char** argv) {
           //      and set its attributes
           // ---> add it to the heap
           // ...
+          if (strlen(word) > p->length) {
+            //Current word is longer than the min word
+            // Remove the min from the heap
+            // Free its allocated memory
+            // Allocate the pair (word, length) for the current word
+            // and set its attributes
+            // add it to the heap
+
+            if(strlen(word) > p->length) {
+              //Current word is longer
+              MinHeapRemoveMin(topKByLength);
+              free(p);
+
+              // Add the current word to the heap
+              // The new heap element
+              p = (heapElemPtr)malloc(sizeof(struct heapElem));
+              strcpy(p->word, word);
+              p->length = strlen(word);
+              MinHeapInsert(topKByLength, p);
         }
       }
     }
@@ -165,6 +186,12 @@ int main(int argc, char** argv) {
   // and free its allocated memory
   // until the heap is empty
   // ...
+  while(!MinHeapIsEmpty(topKByLength)) {
+    heapElemPtr elem = (heapElemPtr)MinHeapGetMin(topKByLength);
+    printf("%s (length: %u)\n", elem->word, elem->length);
+    MinHeapRemoveMin(topKByLength);
+    free(elem);
+  }
 
   // Freeing the allocated memory
   HashTableDestroy(&hashT);
