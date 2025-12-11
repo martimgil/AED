@@ -49,10 +49,30 @@ GraphDFSWithStack* GraphDFSWithStackExecute(Graph* g,
   traversal->graph = g;
   traversal->startVertex = startVertex;
 
-  // CARRY OUT THE ITERATIVE TRAVERSAL
+  Stack* stack = StackCreate(numVertices);
 
-  // TO BE COMPLETED !!
+  StackPush(stack, startVertex);
 
+  traversal->marked[startVertex] = 1;
+  traversal->predecessor[startVertex] = -1;
+
+  while (StackIsEmpty(stack) == 0) {
+    unsigned int v = StackPop(stack);
+
+    unsigned int* neighbors = GraphGetAdjacentsTo(traversal->graph, v);
+
+    for (unsigned int i = 1; i <= neighbors[0]; i++) {
+      unsigned int w = neighbors[i];
+
+      if (traversal->marked[w] == 0) {
+        traversal->marked[w] = 1;
+        traversal->predecessor[w] = v;
+        StackPush(stack, w);
+      }
+    }
+    free(neighbors);
+  }
+  StackDestroy(&stack);
   return traversal;
 }
 
